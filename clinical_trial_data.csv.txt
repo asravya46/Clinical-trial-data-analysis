@@ -1,0 +1,9 @@
+subject_id,site_id,study_id,screen_date,randomization_date,enrolled_flag,completion_status,adverse_event_flag
+1001,201,ST101,2024-01-05,2024-01-10,1,Completed,0
+1002,201,ST101,2024-01-07,2024-01-15,1,Ongoing,1
+1003,202,ST101,2024-01-08,,0,Screen Failure,0
+1004,203,ST101,2024-01-12,2024-01-18,1,Completed,0
+1005,202,ST101,2024-01-15,2024-01-20,1,Ongoing,0
+1006,204,ST101,2024-01-18,2024-01-25,1,Completed,1
+1007,203,ST101,2024-01-20,2024-01-28,1,Ongoing,0
+1008,205,ST101,2024-01-22,,0,Screen Failure,0

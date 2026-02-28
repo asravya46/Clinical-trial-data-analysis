@@ -1,0 +1,46 @@
+-- =========================================
+-- Clinical Trial Data Analysis & Reporting
+-- =========================================
+
+-- 1. Site Enrollment Metrics
+SELECT
+    site_id,
+    COUNT(subject_id) AS total_screened,
+    SUM(enrolled_flag) AS total_enrolled,
+    ROUND(
+        SUM(enrolled_flag) * 1.0 / COUNT(subject_id),
+        3
+    ) AS enrollment_rate
+FROM clinical_trial_data
+GROUP BY site_id
+ORDER BY enrollment_rate DESC;
+
+-------------------------------------------------
+
+-- 2. Study Status Distribution
+SELECT
+    completion_status,
+    COUNT(*) AS subject_count
+FROM clinical_trial_data
+GROUP BY completion_status
+ORDER BY subject_count DESC;
+
+-------------------------------------------------
+
+-- 3. Adverse Event Rate by Site
+SELECT
+    site_id,
+    AVG(adverse_event_flag) AS adverse_event_rate
+FROM clinical_trial_data
+GROUP BY site_id
+ORDER BY adverse_event_rate DESC;
+
+-------------------------------------------------
+
+-- 4. Screening to Randomization Time
+SELECT
+    subject_id,
+    DATEDIFF(day, screen_date, randomization_date)
+        AS days_to_randomization
+FROM clinical_trial_data
+WHERE randomization_date IS NOT NULL;

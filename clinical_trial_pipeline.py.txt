@@ -1,0 +1,99 @@
+"""
+Clinical Trial Data Analysis & Reporting System
+Author: Sravya Amrutha
+"""
+
+import pandas as pd
+from pathlib import Path
+
+
+# -------------------------------------------------
+# Load Data
+# -------------------------------------------------
+def load_data(file_path: str) -> pd.DataFrame:
+    print("Loading clinical trial data...")
+    df = pd.read_csv(file_path)
+    print(f"Total records: {len(df)}")
+    return df
+
+
+# -------------------------------------------------
+# Data Quality Checks
+# -------------------------------------------------
+def data_quality_checks(df: pd.DataFrame):
+    print("\nRunning data quality checks...")
+
+    print("\nMissing values:")
+    print(df.isnull().sum())
+
+    duplicates = df.duplicated().sum()
+    print(f"\nDuplicate rows: {duplicates}")
+
+
+# -------------------------------------------------
+# Feature Engineering
+# -------------------------------------------------
+def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
+    print("\nPerforming feature engineering...")
+
+    df["screen_date"] = pd.to_datetime(df["screen_date"])
+    df["randomization_date"] = pd.to_datetime(df["randomization_date"])
+
+    df["days_to_randomization"] = (
+        df["randomization_date"] - df["screen_date"]
+    ).dt.days
+
+    return df
+
+
+# -------------------------------------------------
+# KPI Generation
+# -------------------------------------------------
+def generate_site_kpis(df: pd.DataFrame) -> pd.DataFrame:
+    print("\nGenerating site KPIs...")
+
+    site_kpis = (
+        df.groupby("site_id")
+        .agg(
+            total_screened=("subject_id", "count"),
+            total_enrolled=("enrolled_flag", "sum"),
+            adverse_event_rate=("adverse_event_flag", "mean"),
+        )
+        .reset_index()
+    )
+
+    site_kpis["enrollment_rate"] = (
+        site_kpis["total_enrolled"] / site_kpis["total_screened"]
+    )
+
+    return site_kpis
+
+
+# -------------------------------------------------
+# Save Reports
+# -------------------------------------------------
+def save_reports(df: pd.DataFrame, output_path: str):
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(output_path, index=False)
+    print(f"\nReport saved to: {output_path}")
+
+
+# -------------------------------------------------
+# Main Pipeline
+# -------------------------------------------------
+def run_pipeline():
+    input_file = "data/clinical_trial_data.csv"
+    output_file = "reports/site_kpi_report.csv"
+
+    df = load_data(input_file)
+    data_quality_checks(df)
+    df = feature_engineering(df)
+
+    site_kpis = generate_site_kpis(df)
+    save_reports(site_kpis, output_file)
+
+    print("\nClinical trial reporting pipeline completed successfully.")
+
+
+if __name__ == "__main__":
+    run_pipeline()

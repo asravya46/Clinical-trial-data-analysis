@@ -1,0 +1,8 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("../data/clinical_trial_data.csv")
+
+df.groupby("site_id")["enrolled_flag"].sum().plot(kind="bar")
+plt.title("Enrollment by Site")
+plt.show()
